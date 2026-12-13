@@ -1,0 +1,27 @@
+(() => {
+"use strict";
+const parks=Array.isArray(window.PARKS_DATA)?window.PARKS_DATA:[];
+const state={selectedParkId:null,selectedAmenities:new Set(),appliedAmenities:new Set(),markers:new Map()};
+const el={search:document.getElementById("park-search"),list:document.getElementById("park-list"),count:document.getElementById("result-count"),filteredList:document.getElementById("filtered-list"),summary:document.getElementById("filter-summary"),message:document.getElementById("map-message")};
+const map=new maplibregl.Map({container:"map",style:"https://demotiles.maplibre.org/style.json",center:[-94.6,46.2],zoom:5.5,minZoom:4,maxZoom:15});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
+map.addControl(new maplibregl.ScaleControl({unit:"imperial"}),"bottom-left");
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}
+function matches(park,selected){return [...selected].every(field=>Number(park.amenities?.[field]??0)===1);}
+function searched(){const q=el.search.value.trim().toLowerCase();return parks.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.town||"").toLowerCase().includes(q));}
+function card(p){return `<button class="park-card ${state.selectedParkId===p.id?"selected":""}" type="button" data-park-id="${escapeHtml(p.id)}"><span class="park-thumb" aria-hidden="true">🌲</span><span><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.town||"Minnesota")}</small></span></button>`;}
+function renderList(target,rows){target.innerHTML=rows.length?rows.map(card).join(""):'<div class="empty-state">No parks match your selection.</div>'; }
+function updateMarkers(rows){const visible=new Set(rows.map(p=>p.id));for(const [id,m] of state.markers)m.getElement().style.display=visible.has(id)?"":"none";}
+function render(){const rows=searched().filter(p=>matches(p,state.appliedAmenities));el.count.textContent=rows.length+" shown";renderList(el.list,rows);renderList(el.filteredList,rows);updateMarkers(rows);}
+function selectPark(id){const p=parks.find(x=>x.id===id);if(!p)return;state.selectedParkId=id;document.querySelectorAll(".park-card").forEach(c=>c.classList.toggle("selected",c.dataset.parkId===id));map.flyTo({center:p.coordinates,zoom:Math.max(map.getZoom(),9),speed:.85});new maplibregl.Popup({offset:18}).setLngLat(p.coordinates).setHTML(`<h3 class="popup-title">${escapeHtml(p.name)}</h3><p class="popup-subtitle">${escapeHtml(p.town||"Minnesota")}</p>`).addTo(map);}
+function buildMarkers(){parks.forEach(p=>{const node=document.createElement("button");node.type="button";node.setAttribute("aria-label",p.name);node.style.cssText="width:15px;height:15px;border:3px solid #fff;border-radius:50%;background:#477a4c;box-shadow:0 1px 5px #263b2b88;cursor:pointer";node.addEventListener("click",()=>selectPark(p.id));const marker=new maplibregl.Marker({element:node,anchor:"center"}).setLngLat(p.coordinates).addTo(map);state.markers.set(p.id,marker);});render();}
+document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===button));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===button.dataset.panel));}));
+el.search.addEventListener("input",render);
+document.addEventListener("click",event=>{const c=event.target.closest(".park-card");if(c)selectPark(c.dataset.parkId);});
+document.querySelectorAll(".amenity-chip").forEach(button=>button.addEventListener("click",()=>{const field=button.dataset.amenity;if(state.selectedAmenities.has(field))state.selectedAmenities.delete(field);else state.selectedAmenities.add(field);button.classList.toggle("selected",state.selectedAmenities.has(field));}));
+document.getElementById("apply-filters").addEventListener("click",()=>{state.appliedAmenities=new Set(state.selectedAmenities);const n=state.appliedAmenities.size;el.summary.textContent=n?n+" amenity condition(s) applied using AND logic.":"No amenities selected; showing all parks.";render();});
+document.getElementById("clear-filters").addEventListener("click",()=>{state.selectedAmenities.clear();state.appliedAmenities.clear();document.querySelectorAll(".amenity-chip").forEach(b=>b.classList.remove("selected"));el.summary.textContent="No amenities selected; showing all parks.";render();});
+document.getElementById("locate-me").addEventListener("click",()=>{if(!navigator.geolocation){el.message.textContent="Geolocation is not available in this browser.";return;}navigator.geolocation.getCurrentPosition(pos=>{const center=[pos.coords.longitude,pos.coords.latitude];map.flyTo({center,zoom:8});el.message.textContent="Showing your current location. Park distance search will be added in a later phase.";new maplibregl.Marker({color:"#315e91"}).setLngLat(center).setPopup(new maplibregl.Popup().setText("Your location")).addTo(map);},err=>{el.message.textContent=err.code===1?"Location permission was denied.":"Unable to retrieve your location.";},{enableHighAccuracy:true,timeout:10000});});
+map.on("load",()=>{buildMarkers();el.message.textContent="Demonstration data only — actual park data will be added during migration.";});
+map.on("error",e=>{console.warn("MapLibre error",e.error||e);el.message.textContent="The basemap could not load. Check your internet connection or the map style URL.";});
+})();
