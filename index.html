@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183d2b">
+  <meta name="description" content="Explore Minnesota state parks with an interactive map and amenity search.">
+  <title>Minnesota State Park Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="app-shell">
+  <aside class="sidebar" aria-label="Park explorer">
+    <header class="brand"><div class="brand-mark">MN</div><div><p class="eyebrow">Explore the outdoors</p><h1>Minnesota <span>State Parks</span></h1></div></header>
+    <section class="intro"><p class="eyebrow">Find your next adventure</p><h2>Find a place<br>to get outside.</h2><p class="intro-copy">Discover Minnesota's state parks, explore amenities, and find your next destination.</p></section>
+    <nav class="tabs" aria-label="Explore options"><button class="tab active" data-panel="parks-panel" type="button">Explore parks</button><button class="tab" data-panel="amenities-panel" type="button">Amenities</button></nav>
+    <section class="panel active" id="parks-panel">
+      <label class="field-label" for="park-search">Search by park name</label>
+      <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="park-search" type="search" placeholder="Try Gooseberry Falls..." autocomplete="off"></div>
+      <div class="results-heading"><h3>State parks</h3><span id="result-count" class="result-count">Loading…</span></div>
+      <div id="park-list" class="park-list" aria-live="polite"><div class="empty-state">Loading park locations…</div></div>
+    </section>
+    <section class="panel" id="amenities-panel">
+      <p class="field-label">What would you like to do?</p><p class="helper-copy">Choose one or more amenities. Parks must have <strong>all</strong> selected amenities.</p>
+      <div id="amenity-options" class="amenity-options">
+        <button class="amenity-chip" data-amenity="has_hiking" type="button">🥾 Hiking</button><button class="amenity-chip" data-amenity="has_biking" type="button">🚲 Biking</button>
+        <button class="amenity-chip" data-amenity="has_camping" type="button">⛺ Camping</button><button class="amenity-chip" data-amenity="has_fishing" type="button">🎣 Fishing</button>
+        <button class="amenity-chip" data-amenity="has_swimming" type="button">🏊 Swimming</button><button class="amenity-chip" data-amenity="has_horse_trails" type="button">🐎 Horse trails</button>
+        <button class="amenity-chip" data-amenity="has_xc_skiing" type="button">🎿 Cross-country skiing</button><button class="amenity-chip" data-amenity="has_snowshoe" type="button">❄️ Snowshoeing</button>
+        <button class="amenity-chip" data-amenity="has_snowmobile" type="button">🛷 Snowmobiling</button><button class="amenity-chip" data-amenity="has_boat_access" type="button">🚤 Boat access</button>
+        <button class="amenity-chip" data-amenity="has_canoe_access" type="button">🛶 Canoe access</button><button class="amenity-chip" data-amenity="has_camper_cabins" type="button">🏡 Camper cabins</button>
+        <button class="amenity-chip" data-amenity="has_picnic_area" type="button">🧺 Picnic area</button><button class="amenity-chip" data-amenity="has_playground" type="button">🛝 Playground</button>
+      </div>
+      <div class="filter-actions"><button id="clear-filters" class="text-button" type="button">Clear selection</button><button id="apply-filters" class="primary-button" type="button">Search parks →</button></div>
+      <div id="filter-summary" class="filter-summary">No amenities selected.</div><div id="filtered-list" class="park-list compact-list" aria-live="polite"></div>
+    </section>
+    <footer class="sidebar-footer"><span class="status-dot"></span><span>Independent park explorer</span><span class="footer-separator">·</span><span>Prototype</span></footer>
+  </aside>
+  <section class="map-area" aria-label="Map of Minnesota state parks">
+    <div id="map" role="application" aria-label="Interactive map showing Minnesota state parks"></div>
+    <div class="map-topline"><div class="map-context"><span class="map-kicker">MINNESOTA</span><strong>Explore the parks</strong></div><button id="locate-me" class="map-control" type="button"><span aria-hidden="true">◎</span><span>Locate me</span></button></div>
+    <div class="map-legend"><span class="legend-dot"></span> Demonstration park</div>
+    <div id="map-message" class="map-message" role="status">Demonstration data only — actual park data will be added during migration.</div>
+  </section>
+</main>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script src="assets/js/parks-data.js"></script><script src="assets/js/app.js"></script>
+</body></html>
